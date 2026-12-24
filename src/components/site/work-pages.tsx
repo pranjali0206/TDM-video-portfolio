@@ -5,16 +5,10 @@ import {
   Boxes,
   Building2,
   Camera,
-  Car,
   Clapperboard,
   Database,
-  Dumbbell,
-  Factory,
   FileText,
   Gauge,
-  GraduationCap,
-  HeartPulse,
-  Hotel,
   LayoutTemplate,
   Megaphone,
   MessageCircle,
@@ -25,13 +19,12 @@ import {
   Search,
   ServerCog,
   ShieldCheck,
-  Shirt,
   ShoppingCart,
   Sparkles,
-  Store,
   Users,
   Workflow,
 } from "lucide-react";
+import { useSearch } from "@tanstack/react-router";
 
 import { categories } from "./content";
 import { Reveal } from "./primitives";
@@ -46,6 +39,7 @@ import {
   StepList,
   type Feature,
 } from "./service-detail";
+import { WebsiteSectors, WebsitesShowreel } from "./website-sectors";
 
 const videoFor = (href: string) => categories.find((card) => card.href === href)?.video;
 
@@ -305,66 +299,12 @@ const webStandards = [
   "Accessible, readable and on-brand",
 ];
 
-const webIndustries: Feature[] = [
-  {
-    icon: Building2,
-    title: "Real estate & construction",
-    text: "Project showcases, virtual tours and lead pages that fill site visits.",
-  },
-  {
-    icon: HeartPulse,
-    title: "Healthcare & clinics",
-    text: "Doctor profiles, services and online appointment booking.",
-  },
-  {
-    icon: GraduationCap,
-    title: "Education & coaching",
-    text: "Course pages, admissions enquiries and student portals.",
-  },
-  {
-    icon: Hotel,
-    title: "Hospitality & restaurants",
-    text: "Menus, galleries and direct bookings without commission.",
-  },
-  {
-    icon: Shirt,
-    title: "Fashion & lifestyle",
-    text: "Visual-first stores and lookbooks that turn browsers into buyers.",
-  },
-  {
-    icon: Store,
-    title: "Retail & D2C brands",
-    text: "E-commerce stores with smooth checkout and repeat-purchase journeys.",
-  },
-  {
-    icon: Dumbbell,
-    title: "Fitness & wellness",
-    text: "Membership sign-ups, class schedules and trial bookings.",
-  },
-  {
-    icon: Factory,
-    title: "Manufacturing & B2B",
-    text: "Product catalogues and RFQ forms that bring in qualified buyers.",
-  },
-  {
-    icon: Car,
-    title: "Automobile & dealerships",
-    text: "Model showcases, test-drive bookings and service enquiries.",
-  },
-];
-
 export function WebsitesPage() {
+  const { design } = useSearch({ strict: false }) as { design?: string };
   return (
     <>
-      <DetailHero
-        eyebrow="Websites & landing pages"
-        title="We build websites that"
-        accent="convert."
-        intro="Not just good-looking pages — fast, focused websites designed around your customer, where every section moves a visitor one step closer to an enquiry, booking or sale."
-        scene="web"
-        video={videoFor("/websites")}
-        videoTitle="Websites showreel"
-      />
+      <WebsiteSectors />
+      <WebsitesShowreel video={videoFor("/websites")} />
       <DetailSection
         label="Delivery capabilities"
         title="What we design, build and deliver."
@@ -387,13 +327,6 @@ export function WebsitesPage() {
       >
         <CheckList items={webStandards} dark />
       </DetailSection>
-      <DetailSection
-        label="Industry expertise"
-        title="We have expertise in these industries."
-        intro="We know what customers in your industry look for — and how to design the path from first visit to first enquiry."
-      >
-        <FeatureGrid items={webIndustries} />
-      </DetailSection>
       <section className="border-t border-ink/10 px-6 py-16 md:px-14 md:py-20 lg:px-20">
         <div className="mx-auto max-w-[1400px]">
           <NumbersStrip />
@@ -401,6 +334,7 @@ export function WebsitesPage() {
       </section>
       <ServiceContact
         service="Websites"
+        designField={{ prefill: design }}
         title="Let’s build a site that"
         accent="sells."
         intro="Tell us what the site needs to do — bring enquiries, take bookings or sell online. We’ll come back with a plan, a timeline and a quote."

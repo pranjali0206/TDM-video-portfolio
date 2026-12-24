@@ -29,6 +29,7 @@ const LABELS: Record<string, string> = {
   service: "Service",
   detail: "Details",
   company: "Company or website",
+  design: "Design they liked",
   message: "Message",
 };
 
