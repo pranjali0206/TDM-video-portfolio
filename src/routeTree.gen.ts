@@ -23,6 +23,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TdmMindsetRouteImport } from './routes/tdm-mindset'
 import { Route as WebsitesRouteImport } from './routes/websites'
 import { Route as WebsitesSectorRouteImport } from './routes/websites_.$sector'
+import { Route as DemosRealEstateLuxuryRouteImport } from './routes/demos.real-estate.luxury'
 import { Route as WebsitesSectorDesignRouteImport } from './routes/websites_.$sector_.$design'
 
 const IndexRoute = IndexRouteImport.update({
@@ -95,6 +96,11 @@ const WebsitesSectorRoute = WebsitesSectorRouteImport.update({
   path: '/websites/$sector',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemosRealEstateLuxuryRoute = DemosRealEstateLuxuryRouteImport.update({
+  id: '/demos/real-estate/luxury',
+  path: '/demos/real-estate/luxury',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WebsitesSectorDesignRoute = WebsitesSectorDesignRouteImport.update({
   id: '/websites_/$sector_/$design',
   path: '/websites/$sector/$design',
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/tdm-mindset': typeof TdmMindsetRoute
   '/websites': typeof WebsitesRoute
   '/websites/$sector': typeof WebsitesSectorRoute
+  '/demos/real-estate/luxury': typeof DemosRealEstateLuxuryRoute
   '/websites/$sector/$design': typeof WebsitesSectorDesignRoute
 }
 export interface FileRoutesByTo {
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/tdm-mindset': typeof TdmMindsetRoute
   '/websites': typeof WebsitesRoute
   '/websites/$sector': typeof WebsitesSectorRoute
+  '/demos/real-estate/luxury': typeof DemosRealEstateLuxuryRoute
   '/websites/$sector/$design': typeof WebsitesSectorDesignRoute
 }
 export interface FileRoutesById {
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/tdm-mindset': typeof TdmMindsetRoute
   '/websites': typeof WebsitesRoute
   '/websites_/$sector': typeof WebsitesSectorRoute
+  '/demos/real-estate/luxury': typeof DemosRealEstateLuxuryRoute
   '/websites_/$sector_/$design': typeof WebsitesSectorDesignRoute
 }
 export interface FileRouteTypes {
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/tdm-mindset'
     | '/websites'
     | '/websites/$sector'
+    | '/demos/real-estate/luxury'
     | '/websites/$sector/$design'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/tdm-mindset'
     | '/websites'
     | '/websites/$sector'
+    | '/demos/real-estate/luxury'
     | '/websites/$sector/$design'
   id:
     | '__root__'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/tdm-mindset'
     | '/websites'
     | '/websites_/$sector'
+    | '/demos/real-estate/luxury'
     | '/websites_/$sector_/$design'
   fileRoutesById: FileRoutesById
 }
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   TdmMindsetRoute: typeof TdmMindsetRoute
   WebsitesRoute: typeof WebsitesRoute
   WebsitesSectorRoute: typeof WebsitesSectorRoute
+  DemosRealEstateLuxuryRoute: typeof DemosRealEstateLuxuryRoute
   WebsitesSectorDesignRoute: typeof WebsitesSectorDesignRoute
 }
 
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WebsitesSectorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demos/real-estate/luxury': {
+      id: '/demos/real-estate/luxury'
+      path: '/demos/real-estate/luxury'
+      fullPath: '/demos/real-estate/luxury'
+      preLoaderRoute: typeof DemosRealEstateLuxuryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/websites_/$sector_/$design': {
       id: '/websites_/$sector_/$design'
       path: '/websites/$sector/$design'
@@ -350,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   TdmMindsetRoute: TdmMindsetRoute,
   WebsitesRoute: WebsitesRoute,
   WebsitesSectorRoute: WebsitesSectorRoute,
+  DemosRealEstateLuxuryRoute: DemosRealEstateLuxuryRoute,
   WebsitesSectorDesignRoute: WebsitesSectorDesignRoute,
 }
 export const routeTree = rootRouteImport

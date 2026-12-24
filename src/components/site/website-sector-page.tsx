@@ -23,6 +23,7 @@ import {
   DESIGN_SLOTS,
   designWhatsappLink,
   sectorEnquiryText,
+  sectorShowcase,
   websiteSectors,
   type WebsiteDesign,
   type WebsiteSector,
@@ -129,7 +130,7 @@ function OtherSectors({ current }: { current: WebsiteSector }) {
             const Icon = sector.icon;
             return (
               <li key={sector.slug}>
-                {sector.designs.length > 0 ? (
+                {sectorShowcase(sector).length > 0 ? (
                   <Link to="/websites/$sector" params={{ sector: sector.slug }} className={chip}>
                     <Icon aria-hidden="true" className="size-4" />
                     {sector.title}
@@ -187,7 +188,11 @@ export function SectorDesignsPage({ sector }: { sector: WebsiteSector }) {
           </div>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink/80">
             {references
-              ? `${sector.text} These are live websites by other companies, grouped by style. Pick the style you like and we’ll design an original site for you in it.`
+              ? `${sector.text} ${
+                  references.references.some((reference) => reference.ours)
+                    ? "Some are live websites by other companies and some are concept sites built by TDM, grouped by style."
+                    : "These are live websites by other companies, grouped by style."
+                } Pick the style you like and we’ll design an original site for you in it.`
               : `${sector.text} Pick a design to see it live, full screen.`}
           </p>
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 md:mt-8 lg:grid-cols-3 lg:gap-6">

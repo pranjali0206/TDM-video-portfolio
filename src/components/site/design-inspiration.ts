@@ -3,7 +3,8 @@ import type { WebsiteDesign } from "./website-designs";
 
 /**
  * Live websites by other companies, shown on a sector's page as style
- * references. Each card shows only its style (e.g. "Luxury"); a click opens
+ * references, plus TDM's own concept pages coded in those styles (`ours`).
+ * Each card shows only its style (e.g. "Luxury"); a click opens
  * the site full screen at /websites/<sector>/<slug>, the same viewer as our
  * own designs.
  *
@@ -24,6 +25,8 @@ export type StyleReference = {
   url: string;
   /** Whose site it is. Internal note: never shown on the page. */
   source: string;
+  /** A concept page coded by TDM (under /demos), not another company's site. */
+  ours?: boolean;
   screenshot: string;
   width: number;
   height: number;
@@ -51,9 +54,11 @@ export const styleReferences: Record<string, StyleReferenceSet> = {
       {
         slug: "luxury-style",
         label: "Luxury",
-        url: "https://sobha-privy-collection.com/",
-        source: "Sobha Privy Collection",
-        ...shot("luxury", 1000),
+        // Our own concept page, coded in the style of sobha-privy-collection.com.
+        url: "/demos/real-estate/luxury",
+        source: "TDM Groups (concept, after Sobha Privy Collection)",
+        ours: true,
+        ...shot("luxury"),
       },
       {
         slug: "minimal-style",
@@ -134,6 +139,186 @@ export const styleReferences: Record<string, StyleReferenceSet> = {
       },
     ],
   },
+  healthcare: {
+    heading: "Healthcare design inspiration",
+    cover: "modern-style",
+    references: [
+      {
+        slug: "luxury-style",
+        label: "Luxury",
+        url: "https://dermio.framer.website/",
+        source: "Dermio skin clinic (paid template)",
+        ...shot("healthcare-luxury", 1000),
+      },
+      {
+        slug: "minimal-style",
+        label: "Minimal",
+        url: "https://curely.framer.website/",
+        source: "Curely (free template)",
+        ...shot("healthcare-minimal", 1500),
+      },
+      {
+        slug: "modern-style",
+        label: "Modern",
+        url: "https://mediprime.framer.website/",
+        source: "MediPrime (free template)",
+        ...shot("healthcare-modern"),
+      },
+      {
+        slug: "calm-style",
+        label: "Calm",
+        url: "https://novadentalcare.co.uk/",
+        source: "Nova Dental Care",
+        ...shot("healthcare-calm"),
+      },
+      {
+        slug: "warm-style",
+        label: "Warm",
+        url: "https://asktia.com/",
+        source: "Tia Health women's clinic",
+        ...shot("healthcare-warm"),
+      },
+      {
+        slug: "editorial-style",
+        label: "Editorial",
+        url: "https://healthio-wbs.framer.website/",
+        source: "Healthio women's health (free template)",
+        ...shot("healthcare-editorial"),
+      },
+      {
+        slug: "playful-style",
+        label: "Playful",
+        url: "https://www.thelittleroyalsdentistry.com/",
+        source: "The Little Royals children's dentist",
+        ...shot("healthcare-playful"),
+      },
+      {
+        slug: "corporate-style",
+        label: "Corporate",
+        url: "https://wecare-healthcare.framer.website/",
+        source: "WeCare hospital (paid template)",
+        ...shot("healthcare-corporate"),
+      },
+      {
+        slug: "booking-focused-style",
+        label: "Booking-focused",
+        url: "https://harmony-dentalcare.com/",
+        source: "Harmony Dental Care",
+        ...shot("healthcare-booking-focused"),
+      },
+      {
+        slug: "natural-style",
+        label: "Natural",
+        url: "https://fizeo.framer.website/",
+        source: "Fizeo physiotherapy (paid template)",
+        ...shot("healthcare-natural"),
+      },
+      {
+        slug: "bright-style",
+        label: "Bright",
+        url: "https://springfertility.com/",
+        source: "Spring Fertility",
+        ...shot("healthcare-bright"),
+      },
+      {
+        slug: "classic-style",
+        label: "Classic",
+        url: "https://www.mississaugafootclinic.com/",
+        source: "Mississauga Foot Clinic",
+        ...shot("healthcare-classic"),
+      },
+    ],
+  },
+  education: {
+    heading: "Education design inspiration",
+    cover: "modern-style",
+    references: [
+      {
+        slug: "premium-style",
+        label: "Premium",
+        url: "https://www.pulteney.sa.edu.au/",
+        source: "Pulteney Grammar School",
+        ...shot("education-premium"),
+      },
+      {
+        slug: "modern-style",
+        label: "Modern",
+        url: "https://brightpath-wbs.framer.website/",
+        source: "Bright Path coaching centre (free template)",
+        ...shot("education-modern"),
+      },
+      {
+        slug: "bold-style",
+        label: "Bold",
+        url: "https://motion.ac.in/",
+        source: "Motion JEE and NEET coaching",
+        ...shot("education-bold"),
+      },
+      {
+        slug: "cinematic-style",
+        label: "Cinematic",
+        url: "https://mastersunion.org/",
+        source: "Masters' Union business school",
+        ...shot("education-cinematic", 1500),
+      },
+      {
+        slug: "lead-focused-style",
+        label: "Lead-focused",
+        url: "https://www.learner.com/",
+        source: "Learner online tutoring",
+        ...shot("education-lead-focused"),
+      },
+      {
+        slug: "results-driven-style",
+        label: "Results-driven",
+        url: "https://www.kraftshala.com/",
+        source: "Kraftshala",
+        ...shot("education-results-driven"),
+      },
+      {
+        slug: "editorial-style",
+        label: "Editorial",
+        url: "https://www.uwcmahindra.org/",
+        source: "UWC Mahindra boarding school",
+        ...shot("education-editorial"),
+      },
+      {
+        slug: "heritage-style",
+        label: "Heritage",
+        url: "https://www.bryanston.co.uk/",
+        source: "Bryanston boarding school",
+        ...shot("education-heritage"),
+      },
+      {
+        slug: "playful-style",
+        label: "Playful",
+        url: "https://kidolia.framer.website/",
+        source: "Kidolia preschool (free template)",
+        ...shot("education-playful"),
+      },
+      {
+        slug: "institutional-style",
+        label: "Institutional",
+        url: "https://plaksha.edu.in/",
+        source: "Plaksha University",
+        ...shot("education-institutional"),
+      },
+      {
+        slug: "friendly-style",
+        label: "Friendly",
+        url: "https://www.littlecitymontessori.com/",
+        source: "Little City Montessori",
+        ...shot("education-friendly"),
+      },
+      {
+        slug: "colourful-style",
+        label: "Colourful",
+        url: "https://www.eurokidsindia.com/",
+        source: "EuroKids preschool",
+        ...shot("education-colourful"),
+      },
+    ],
+  },
 };
 
 export function styleReferencesFor(sectorSlug: string): StyleReferenceSet | undefined {
@@ -144,7 +329,7 @@ export function styleReferencesFor(sectorSlug: string): StyleReferenceSet | unde
 export const referenceAsDesign = (reference: StyleReference): WebsiteDesign => ({
   slug: reference.slug,
   name: reference.label,
-  style: "Style reference",
+  style: reference.ours ? "TDM concept design" : "Style reference",
   previewUrl: reference.url,
   screenshot: reference.screenshot,
   width: reference.width,
