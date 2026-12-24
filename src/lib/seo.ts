@@ -9,6 +9,14 @@
  * any HTML route that is missing from this list.
  */
 import { contactDetails, servicePaths } from "@/components/site/service-links";
+import { styleReferencesFor } from "@/components/site/design-inspiration";
+import {
+  designPath,
+  publishedSectors,
+  sectorPath,
+  type WebsiteDesign,
+  type WebsiteSector,
+} from "@/components/site/website-designs";
 import type { FileRoutesByFullPath } from "@/routeTree.gen";
 
 /** The one production origin: canonicals, sitemap and social URLs all use it. */
@@ -46,6 +54,10 @@ type SeoPage = {
   crumb?: string;
   /** Set on pages that describe one of our services. */
   service?: { name: string; serviceType: string };
+  /** The real URL path, for a dynamic route such as /websites/$sector. */
+  href?: string;
+  /** Breadcrumbs between Home and this page, when they aren't Services. */
+  parents?: { name: string; path: string }[];
 };
 
 const HOME_DESCRIPTION =
@@ -168,7 +180,17 @@ export type IndexablePath = (typeof seoPages)[number]["path"];
  * had. `src/server.ts` uses it so that only a real page redirects "/page/" to
  * "/page": anything else goes straight to its 404 instead of a redirect first.
  */
-export const indexablePaths: readonly string[] = seoPages.map((page) => page.path);
+export const indexablePaths: readonly string[] = [
+  ...seoPages.map((page) => page.path),
+  ...publishedSectors.flatMap((sector) => [
+    sectorPath(sector.slug),
+    // A sector showing style references doesn't list its own designs, so
+    // they stay out of the sitemap (their pages still open from a link).
+    ...(styleReferencesFor(sector.slug)
+      ? []
+      : sector.designs.map((design) => designPath(sector.slug, design.slug))),
+  ]),
+];
 
 /** The canonical, absolute URL of a path on the production site. */
 export const canonicalUrl = (path: string) =>
@@ -222,13 +244,20 @@ function website() {
   };
 }
 
+const hrefOf = (page: SeoPage) => page.href ?? page.path;
+
 function breadcrumb(page: SeoPage) {
   const trail = [{ name: "Home", url: canonicalUrl("/") }];
-  if (page.service) trail.push({ name: servicesPage.crumb!, url: canonicalUrl(servicesPage.path) });
-  trail.push({ name: page.crumb ?? page.title, url: canonicalUrl(page.path) });
+  if (page.parents) {
+    for (const parent of page.parents)
+      trail.push({ name: parent.name, url: canonicalUrl(parent.path) });
+  } else if (page.service) {
+    trail.push({ name: servicesPage.crumb!, url: canonicalUrl(servicesPage.path) });
+  }
+  trail.push({ name: page.crumb ?? page.title, url: canonicalUrl(hrefOf(page)) });
   return {
     "@type": "BreadcrumbList",
-    "@id": `${canonicalUrl(page.path)}#breadcrumb`,
+    "@id": `${canonicalUrl(hrefOf(page))}#breadcrumb`,
     itemListElement: trail.map((crumb, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -240,7 +269,7 @@ function breadcrumb(page: SeoPage) {
 
 /** The JSON-LD graph for a page: who we are, the site, the page and what it's about. */
 function structuredData(page: SeoPage, extra: Record<string, unknown>[] = []) {
-  const url = canonicalUrl(page.path);
+  const url = canonicalUrl(hrefOf(page));
   const isHome = page.path === "/";
   const webPage: Record<string, unknown> = {
     "@type": page.kind ?? "WebPage",
@@ -295,8 +324,58 @@ function structuredData(page: SeoPage, extra: Record<string, unknown>[] = []) {
  * page-specific JSON-LD nodes (e.g. an FAQPage) to the same graph.
  */
 export function seoHead(path: IndexablePath, extraGraph: Record<string, unknown>[] = []) {
-  const page = pageFor(path);
-  const url = canonicalUrl(page.path);
+  return headFor(pageFor(path), extraGraph);
+}
+
+/** The head for one sector's website designs page (/websites/<sector>). */
+export function sectorSeoHead(sector: WebsiteSector) {
+  const websites = pageFor("/websites");
+  return headFor({
+    path: "/websites/$sector",
+    href: sectorPath(sector.slug),
+    title: `${sector.title} Website Designs — TDM Groups`,
+    description: `Website designs for ${sector.title.toLowerCase()} by TDM Groups. ${sector.text}`,
+    kind: "CollectionPage",
+    crumb: sector.title,
+    parents: [
+      { name: servicesPage.crumb!, path: servicesPage.path },
+      { name: websites.crumb!, path: websites.path },
+    ],
+  });
+}
+
+/** The head for one design's full-screen preview (/websites/<sector>/<design>). */
+export function designSeoHead(sector: WebsiteSector, design: WebsiteDesign) {
+  const websites = pageFor("/websites");
+  return headFor({
+    path: "/websites/$sector/$design",
+    href: designPath(sector.slug, design.slug),
+    title: `${design.name} — ${sector.title} Website Design — TDM Groups`,
+    description: `See the ${design.name} website live, built by TDM Groups. ${design.style} Want one like it? We'll build it for your business.`,
+    crumb: design.name,
+    parents: [
+      { name: servicesPage.crumb!, path: servicesPage.path },
+      { name: websites.crumb!, path: websites.path },
+      { name: sector.title, path: sectorPath(sector.slug) },
+    ],
+  });
+}
+
+/**
+ * The head for a style reference's full-screen preview: another company's
+ * site, so it is kept out of search (noindex) and out of the sitemap.
+ */
+export function referenceSeoHead(sector: WebsiteSector, design: WebsiteDesign) {
+  return {
+    meta: [
+      { title: `${design.name} ${sector.title} Website Style — TDM Groups` },
+      { name: "robots", content: "noindex, follow" },
+    ],
+  };
+}
+
+function headFor(page: SeoPage, extraGraph: Record<string, unknown>[] = []) {
+  const url = canonicalUrl(hrefOf(page));
   const socialTitle = page.socialTitle ?? page.title;
   const socialDescription = page.socialDescription ?? page.description;
   const image = canonicalUrl(SOCIAL_IMAGE.path);
@@ -339,8 +418,8 @@ const escapeXml = (value: string) =>
  * than none.
  */
 export function sitemapXml() {
-  const urls = seoPages
-    .map((page) => `  <url>\n    <loc>${escapeXml(canonicalUrl(page.path))}</loc>\n  </url>`)
+  const urls = indexablePaths
+    .map((path) => `  <url>\n    <loc>${escapeXml(canonicalUrl(path))}</loc>\n  </url>`)
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }

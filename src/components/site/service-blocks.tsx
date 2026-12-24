@@ -184,6 +184,8 @@ function DarkField({
   required = false,
   multiline = false,
   className,
+  value,
+  onValue,
 }: {
   label: string;
   name: string;
@@ -191,8 +193,15 @@ function DarkField({
   required?: boolean;
   multiline?: boolean;
   className?: string;
+  /** Set both to control the field (e.g. to prefill it). */
+  value?: string;
+  onValue?: (value: string) => void;
 }) {
   const id = useId();
+  const controlled =
+    value !== undefined && onValue
+      ? { value, onChange: (event: { target: { value: string } }) => onValue(event.target.value) }
+      : {};
   return (
     <div className={cn("relative", className)}>
       {multiline ? (
@@ -212,6 +221,7 @@ function DarkField({
           required={required}
           placeholder=" "
           className={fieldControl}
+          {...controlled}
         />
       )}
       <label htmlFor={id} className={fieldLabel}>
@@ -272,6 +282,7 @@ export function ServiceContact({
   intro,
   question,
   steps = ["Share the goal", "Get a growth plan", "Launch & scale"],
+  designField,
 }: {
   service: string;
   title: ReactNode;
@@ -279,8 +290,19 @@ export function ServiceContact({
   intro: string;
   question: ContactQuestion;
   steps?: string[];
+  /**
+   * Adds an optional "Which design did you like?" field, prefilled with
+   * `prefill` when the visitor arrives from a design (/websites only).
+   */
+  designField?: { prefill?: string | undefined };
 }) {
   const [sent, setSent] = useState(false);
+  const prefill = designField?.prefill;
+  const [design, setDesign] = useState(prefill ?? "");
+  // A new pick (another card, or the back button) refills the field.
+  useEffect(() => {
+    if (prefill !== undefined) setDesign(prefill);
+  }, [prefill]);
   const [sending, setSending] = useState(false);
   // Set once the enquiry has been handed to WhatsApp (`failed`: email didn't go).
   const [handoff, setHandoff] = useState<{ link: string; failed: boolean } | null>(null);
@@ -375,6 +397,15 @@ export function ServiceContact({
               <DarkField label="Phone" name="phone" type="tel" required />
               <DarkField label="Email" name="email" type="email" required />
               <DarkField label="Company or website" name="company" />
+              {designField && (
+                <DarkField
+                  label="Which design did you like?"
+                  name="design"
+                  value={design}
+                  onValue={setDesign}
+                  className="md:col-span-2"
+                />
+              )}
               <DarkField
                 label="Anything we should know?"
                 name="message"

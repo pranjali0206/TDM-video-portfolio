@@ -22,6 +22,8 @@ import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TdmMindsetRouteImport } from './routes/tdm-mindset'
 import { Route as WebsitesRouteImport } from './routes/websites'
+import { Route as WebsitesSectorRouteImport } from './routes/websites_.$sector'
+import { Route as WebsitesSectorDesignRouteImport } from './routes/websites_.$sector_.$design'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +90,16 @@ const WebsitesRoute = WebsitesRouteImport.update({
   path: '/websites',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WebsitesSectorRoute = WebsitesSectorRouteImport.update({
+  id: '/websites_/$sector',
+  path: '/websites/$sector',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebsitesSectorDesignRoute = WebsitesSectorDesignRouteImport.update({
+  id: '/websites_/$sector_/$design',
+  path: '/websites/$sector/$design',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -103,6 +115,8 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tdm-mindset': typeof TdmMindsetRoute
   '/websites': typeof WebsitesRoute
+  '/websites/$sector': typeof WebsitesSectorRoute
+  '/websites/$sector/$design': typeof WebsitesSectorDesignRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -118,6 +132,8 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tdm-mindset': typeof TdmMindsetRoute
   '/websites': typeof WebsitesRoute
+  '/websites/$sector': typeof WebsitesSectorRoute
+  '/websites/$sector/$design': typeof WebsitesSectorDesignRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,6 +150,8 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tdm-mindset': typeof TdmMindsetRoute
   '/websites': typeof WebsitesRoute
+  '/websites_/$sector': typeof WebsitesSectorRoute
+  '/websites_/$sector_/$design': typeof WebsitesSectorDesignRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,6 +169,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tdm-mindset'
     | '/websites'
+    | '/websites/$sector'
+    | '/websites/$sector/$design'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,6 +186,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tdm-mindset'
     | '/websites'
+    | '/websites/$sector'
+    | '/websites/$sector/$design'
   id:
     | '__root__'
     | '/'
@@ -181,6 +203,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tdm-mindset'
     | '/websites'
+    | '/websites_/$sector'
+    | '/websites_/$sector_/$design'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -197,6 +221,8 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TdmMindsetRoute: typeof TdmMindsetRoute
   WebsitesRoute: typeof WebsitesRoute
+  WebsitesSectorRoute: typeof WebsitesSectorRoute
+  WebsitesSectorDesignRoute: typeof WebsitesSectorDesignRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -292,6 +318,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WebsitesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/websites_/$sector': {
+      id: '/websites_/$sector'
+      path: '/websites/$sector'
+      fullPath: '/websites/$sector'
+      preLoaderRoute: typeof WebsitesSectorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/websites_/$sector_/$design': {
+      id: '/websites_/$sector_/$design'
+      path: '/websites/$sector/$design'
+      fullPath: '/websites/$sector/$design'
+      preLoaderRoute: typeof WebsitesSectorDesignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -309,6 +349,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TdmMindsetRoute: TdmMindsetRoute,
   WebsitesRoute: WebsitesRoute,
+  WebsitesSectorRoute: WebsitesSectorRoute,
+  WebsitesSectorDesignRoute: WebsitesSectorDesignRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
